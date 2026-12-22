@@ -1,0 +1,307 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>SAMAR INDUSTRIAL — App Store</title>
+  <style>
+    :root {
+      --bg: #07080a;
+      --surface: #111318;
+      --surface-2: #181b22;
+      --border: #252934;
+      --border-hi: #3f4658;
+      --text: #f3f4f6;
+      --muted: #9aa3b2;
+      --accent: #e5b84b;
+      --ok: #34d399;
+      --warn: #fbbf24;
+      --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      --sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: var(--sans);
+      min-height: 100dvh;
+      padding-bottom: 48px;
+    }
+    header {
+      position: sticky; top: 0; z-index: 20;
+      background: rgba(7, 8, 10, 0.92);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border);
+      padding: 14px 16px;
+    }
+    .wrap { max-width: 1040px; margin: 0 auto; }
+    .top-row { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; }
+    .brand h1 { font-size: 18px; letter-spacing: 0.16em; font-weight: 800; }
+    .brand p { font-size: 12px; color: var(--muted); margin-top: 2px; }
+    .controls { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; align-items: center; }
+    input, select, button {
+      font-family: inherit; font-size: 13px; color: var(--text);
+      background: var(--surface); border: 1px solid var(--border); border-radius: 10px;
+      padding: 8px 12px; outline: none;
+    }
+    input { flex: 1; min-width: 200px; }
+    input:focus, select:focus { border-color: var(--border-hi); }
+    button { cursor: pointer; font-weight: 600; transition: border-color 0.15s, background 0.15s; }
+    button:hover { border-color: var(--border-hi); background: var(--surface-2); }
+    button.active { background: var(--text); color: var(--bg); border-color: var(--text); }
+    button.primary { background: var(--accent); color: #0b0c0e; border-color: var(--accent); font-weight: 700; }
+    .pills { display: flex; gap: 6px; flex-wrap: wrap; }
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+      gap: 14px;
+      padding: 18px 16px 0;
+    }
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 12px;
+    }
+    .card-top { display: flex; gap: 12px; align-items: flex-start; }
+    .logo {
+      width: 48px; height: 48px; border-radius: 12px; flex-shrink: 0;
+      background: var(--surface-2); border: 1px solid var(--border-hi);
+      display: flex; align-items: center; justify-content: center;
+      font-family: var(--mono); font-weight: 800; font-size: 15px; color: var(--accent);
+    }
+    .title { font-size: 15px; font-weight: 700; line-height: 1.25; }
+    .meta { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px; font-family: var(--mono); font-size: 11px; color: var(--muted); }
+    .tag { padding: 2px 7px; border-radius: 999px; border: 1px solid var(--border); background: var(--surface-2); }
+    .tag.ok { color: var(--ok); border-color: rgba(52, 211, 153, 0.35); }
+    .tag.cdn { color: var(--warn); border-color: rgba(251, 191, 36, 0.35); }
+    .summary { font-size: 13px; color: var(--muted); line-height: 1.45; }
+    .actions { display: flex; gap: 8px; }
+    .actions a, .actions button {
+      flex: 1; text-align: center; text-decoration: none;
+      font-size: 12px; padding: 8px 10px; border-radius: 9px;
+      border: 1px solid var(--border); background: var(--surface-2); color: var(--text); font-weight: 700;
+    }
+    .actions a.dl { background: var(--text); color: var(--bg); border-color: var(--text); }
+    .footer-bar { display: flex; justify-content: center; gap: 10px; margin-top: 22px; padding: 0 16px; }
+    dialog {
+      margin: auto; max-width: 520px; width: calc(100% - 24px);
+      background: var(--surface); color: var(--text);
+      border: 1px solid var(--border-hi); border-radius: 16px; padding: 18px;
+    }
+    dialog::backdrop { background: rgba(0, 0, 0, 0.72); }
+    .dlg-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; }
+    .dlg-body { display: flex; flex-direction: column; gap: 10px; font-size: 13px; color: var(--muted); line-height: 1.5; }
+    .dlg-body code { font-family: var(--mono); color: var(--text); background: var(--surface-2); padding: 2px 6px; border-radius: 6px; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="wrap">
+      <div class="top-row">
+        <div class="brand">
+          <h1 id="brandTitle">SAMAR INDUSTRIAL</h1>
+          <p id="brandSub">Loading catalog...</p>
+        </div>
+        <div class="pills">
+          <button id="btnCfg" type="button">Repo Settings</button>
+          <button id="btnGuide" type="button">Install Guide</button>
+        </div>
+      </div>
+      <div class="controls">
+        <input id="searchInput" type="search" placeholder="Search apps or games..." />
+        <div class="pills" id="catPills">
+          <button class="active" data-cat="All" type="button">All</button>
+          <button data-cat="Games" type="button">Games</button>
+          <button data-cat="Tools" type="button">Tools</button>
+        </div>
+        <select id="sortSelect">
+          <option value="featured">Featured</option>
+          <option value="size">Smallest MB</option>
+          <option value="az">A–Z</option>
+        </select>
+      </div>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <section id="appGrid" class="grid"></section>
+    <div class="footer-bar">
+      <button id="loadMoreBtn" class="primary" type="button">Load More</button>
+    </div>
+  </main>
+
+  <dialog id="infoDialog">
+    <div class="dlg-head">
+      <strong id="dlgTitle">Install Guide</strong>
+      <button id="dlgClose" type="button">Close</button>
+    </div>
+    <div id="dlgBody" class="dlg-body"></div>
+  </dialog>
+
+  <script src="./apps.js"></script>
+  <script>
+    (function () {
+      const cfg = Object.assign({
+        brand: "SAMAR INDUSTRIAL",
+        tagline: "Offline-first web apps & games",
+        githubOwner: "samar-ror",
+        repoName: "samar-store",
+        defaultReleaseTag: "v1.0"
+      }, window.STORE_CONFIG || {});
+
+      const STORAGE_KEY = "samar_store_cfg_v1";
+      let savedCfg = cfg;
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) savedCfg = Object.assign({}, cfg, JSON.parse(raw));
+      } catch (e) {}
+
+      const apps = Array.isArray(window.APPS) ? window.APPS.slice() : [];
+      let activeCat = "All";
+      let query = "";
+      let sortBy = "featured";
+      let visibleCount = 12;
+
+      document.getElementById("brandTitle").textContent = savedCfg.brand;
+      document.getElementById("brandSub").textContent = `${savedCfg.tagline} · ${apps.length} apps`;
+
+      function apkUrl(app) {
+        const slug = app.id;
+        return `https://github.com/${encodeURIComponent(savedCfg.githubOwner)}/${encodeURIComponent(savedCfg.repoName)}/releases/download/${encodeURIComponent(savedCfg.defaultReleaseTag)}/${slug}-${app.version}.apk`;
+      }
+
+      function webUrl(app) {
+        return `./${encodeURIComponent(app.file)}`;
+      }
+
+      function filteredApps() {
+        const list = apps.filter((a) => {
+          const catOk = activeCat === "All" || a.category === activeCat;
+          const q = query.trim().toLowerCase();
+          const qOk = !q || a.name.toLowerCase().includes(q) || a.summary.toLowerCase().includes(q);
+          return catOk && qOk;
+        });
+        if (sortBy === "az") list.sort((a, b) => a.name.localeCompare(b.name));
+        else if (sortBy === "size") list.sort((a, b) => a.sizeMb - b.sizeMb);
+        else list.sort((a, b) => (b.featured ? 1 : 0) - (a.featured ? 1 : 0) || a.name.localeCompare(b.name));
+        return list;
+      }
+
+      function render() {
+        const list = filteredApps();
+        const slice = list.slice(0, visibleCount);
+        const grid = document.getElementById("appGrid");
+        grid.innerHTML = slice.map((app) => {
+          const initials = app.name.split(/\s+/).slice(0, 2).map((w) => w[0] || "").join("").toUpperCase();
+          const badge = app.offlineReady
+            ? `<span class="tag ok">Offline</span>`
+            : `<span class="tag cdn">CDN</span>`;
+          return `
+            <article class="card">
+              <div>
+                <div class="card-top">
+                  <div class="logo">${initials}</div>
+                  <div>
+                    <div class="title">${app.name}</div>
+                    <div class="meta">
+                      <span class="tag">${app.category}</span>
+                      <span class="tag">${app.version}</span>
+                      <span class="tag">~${app.sizeMb} MB</span>
+                      ${badge}
+                    </div>
+                  </div>
+                </div>
+                <p class="summary" style="margin-top:10px;">${app.summary}</p>
+              </div>
+              <div class="actions">
+                <a class="dl" href="${apkUrl(app)}" target="_blank" rel="noopener">APK</a>
+                <a href="${webUrl(app)}" target="_blank" rel="noopener">Play Web</a>
+                <button type="button" data-id="${app.id}">Details</button>
+              </div>
+            </article>
+          `;
+        }).join("");
+
+        const moreBtn = document.getElementById("loadMoreBtn");
+        moreBtn.style.display = visibleCount < list.length ? "inline-block" : "none";
+        moreBtn.textContent = `Load More (${slice.length}/${list.length})`;
+      }
+
+      const dlg = document.getElementById("infoDialog");
+      const dlgTitle = document.getElementById("dlgTitle");
+      const dlgBody = document.getElementById("dlgBody");
+      document.getElementById("dlgClose").addEventListener("click", () => dlg.close());
+
+      document.getElementById("appGrid").addEventListener("click", (e) => {
+        const btn = e.target.closest("button[data-id]");
+        if (!btn) return;
+        const app = apps.find((a) => a.id === btn.dataset.id);
+        if (!app) return;
+        dlgTitle.textContent = app.name;
+        dlgBody.innerHTML = `
+          <div><strong>Category:</strong> ${app.category} · <strong>Version:</strong> ${app.version} · <strong>Est. APK:</strong> ~${app.sizeMb} MB</div>
+          <div><strong>HTML File:</strong> <code>${app.file}</code></div>
+          <div><strong>APK Link:</strong> <code>${apkUrl(app)}</code></div>
+          <div>${app.summary}</div>
+        `;
+        dlg.showModal();
+      });
+
+      document.getElementById("btnGuide").addEventListener("click", () => {
+        dlgTitle.textContent = "Install Guide";
+        dlgBody.innerHTML = `
+          <div>1. GitHub Releases mein apni <code>.apk</code> files upload karo.</div>
+          <div>2. Download ke baad Android mein <strong>Install unknown apps</strong> allow karke install karo.</div>
+          <div>3. <code>CDN</code> tagged apps (<code>CALC // X</code>, <code>WILDRUSH</code>, <code>Snapdragon 8 Gen 5</code>, <code>MY ROOM</code>) ke liye internet zaroori ho sakta hai.</div>
+        `;
+        dlg.showModal();
+      });
+
+      document.getElementById("btnCfg").addEventListener("click", () => {
+        dlgTitle.textContent = "Repo Settings";
+        dlgBody.innerHTML = `
+          <label>GitHub Owner<br><input id="cfgOwner" value="${savedCfg.githubOwner}" style="width:100%;margin-top:4px;"></label>
+          <label>Repo Name<br><input id="cfgRepo" value="${savedCfg.repoName}" style="width:100%;margin-top:4px;"></label>
+          <label>Release Tag<br><input id="cfgTag" value="${savedCfg.defaultReleaseTag}" style="width:100%;margin-top:4px;"></label>
+          <button id="cfgSave" class="primary" type="button">Save Settings</button>
+        `;
+        dlg.showModal();
+        document.getElementById("cfgSave").addEventListener("click", () => {
+          savedCfg.githubOwner = document.getElementById("cfgOwner").value.trim() || cfg.githubOwner;
+          savedCfg.repoName = document.getElementById("cfgRepo").value.trim() || cfg.repoName;
+          savedCfg.defaultReleaseTag = document.getElementById("cfgTag").value.trim() || cfg.defaultReleaseTag;
+          try { localStorage.setItem(STORAGE_KEY, JSON.stringify(savedCfg)); } catch (e) {}
+          dlg.close();
+          render();
+        });
+      });
+
+      document.getElementById("searchInput").addEventListener("input", (e) => {
+        query = e.target.value; visibleCount = 12; render();
+      });
+      document.getElementById("sortSelect").addEventListener("change", (e) => {
+        sortBy = e.target.value; render();
+      });
+      document.getElementById("catPills").addEventListener("click", (e) => {
+        const b = e.target.closest("button[data-cat]");
+        if (!b) return;
+        activeCat = b.dataset.cat;
+        document.querySelectorAll("#catPills button").forEach((x) => x.classList.toggle("active", x === b));
+        visibleCount = 12;
+        render();
+      });
+      document.getElementById("loadMoreBtn").addEventListener("click", () => {
+        visibleCount += 12;
+        render();
+      });
+
+      render();
+    })();
+  </script>
+</body>
+</html>
